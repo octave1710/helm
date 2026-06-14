@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Design tokens. Swap these values to match a brand. Nothing else needs to change. */
+  --paper: #f4f3ef;
+  --surface: #ffffff;
+  --ink: #15161a;
+  --muted: #6c6e76;
+  --line: #e5e3dc;
+  --accent: #2f4fe0;
+  --accent-soft: #eaeefc;
+  --positive: #137a47;
+  --negative: #c0392b;
+  --warn: #b7791f;
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: #fff;
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  .hairline {
+    border-width: 1px;
+    border-color: var(--line);
+  }
+}

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 560" font-family="Inter, -apple-system, Segoe UI, Roboto, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#9a9aa2" />
+    </marker>
+    <style>
+      .box { fill: #ffffff; stroke: #e5e3dc; }
+      .col { fill: #6c6e76; font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+      .t { fill: #15161a; font-size: 14px; font-weight: 600; }
+      .s { fill: #6c6e76; font-size: 12px; }
+      .accent { fill: #eaeefc; stroke: #2f4fe0; }
+      .accentT { fill: #2f4fe0; font-size: 14px; font-weight: 700; }
+      .line { stroke: #c9c7c0; stroke-width: 1.4; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="1060" height="560" fill="#f4f3ef" />
+
+  <!-- Column labels -->
+  <text x="24" y="40" class="col">Data sources</text>
+  <text x="250" y="40" class="col">Connector layer</text>
+  <text x="486" y="40" class="col">Normalized</text>
+  <text x="660" y="40" class="col">Engines</text>
+  <text x="884" y="40" class="col">Surface</text>
+
+  <!-- Sources -->
+  <g>
+    <rect x="24" y="70" width="170" height="46" rx="8" class="box" />
+    <text x="40" y="98" class="t">Google Ads</text>
+    <rect x="24" y="128" width="170" height="46" rx="8" class="box" />
+    <text x="40" y="156" class="t">Meta Ads</text>
+    <rect x="24" y="186" width="170" height="46" rx="8" class="box" />
+    <text x="40" y="214" class="t">Google Analytics 4</text>
+    <rect x="24" y="244" width="170" height="46" rx="8" class="box" />
+    <text x="40" y="272" class="t">Shopify</text>
+    <rect x="24" y="302" width="170" height="46" rx="8" class="box" />
+    <text x="40" y="330" class="t">HubSpot</text>
+  </g>
+
+  <!-- Connector layer -->
+  <rect x="250" y="70" width="190" height="278" rx="10" class="accent" />
+  <text x="266" y="100" class="accentT">Connector interface</text>
+  <text x="266" y="122" class="s">fetchDailyMetrics(range)</text>
+  <text x="266" y="158" class="t">demo  |  live</text>
+  <text x="266" y="180" class="s">chosen by MODE flag</text>
+  <text x="266" y="214" class="s">Demo returns synthetic data.</text>
+  <text x="266" y="232" class="s">Live calls the real API with</text>
+  <text x="266" y="250" class="s">credentials from env vars.</text>
+  <text x="266" y="286" class="s">One unconfigured source</text>
+  <text x="266" y="304" class="s">returns empty, never breaks.</text>
+
+  <!-- Normalized schema -->
+  <rect x="466" y="150" width="150" height="118" rx="10" class="box" />
+  <text x="482" y="180" class="t">NormalizedRecord</text>
+  <text x="482" y="204" class="s">date, source,</text>
+  <text x="482" y="222" class="s">channel, campaign,</text>
+  <text x="482" y="240" class="s">spend, revenue,</text>
+  <text x="482" y="258" class="s">conversions, funnel</text>
+
+  <!-- Engines -->
+  <rect x="642" y="120" width="180" height="80" rx="10" class="box" />
+  <text x="658" y="150" class="t">Metrics engine</text>
+  <text x="658" y="172" class="s">pure functions, source</text>
+  <text x="658" y="190" class="s">agnostic. ROAS, CPA, CVR</text>
+
+  <rect x="642" y="220" width="180" height="80" rx="10" class="box" />
+  <text x="658" y="250" class="t">Alerts engine</text>
+  <text x="658" y="272" class="s">configurable rules</text>
+  <text x="658" y="290" class="s">ROAS, CPA, spend, gaps</text>
+
+  <!-- Surface -->
+  <rect x="868" y="120" width="168" height="80" rx="10" class="box" />
+  <text x="884" y="150" class="t">Dashboard</text>
+  <text x="884" y="172" class="s">KPIs, charts, table,</text>
+  <text x="884" y="190" class="s">alert feed</text>
+
+  <rect x="868" y="220" width="168" height="80" rx="10" class="box" />
+  <text x="884" y="250" class="t">Slack</text>
+  <text x="884" y="272" class="s">webhook in live mode</text>
+
+  <!-- Arrows: sources -> connector -->
+  <path class="line" marker-end="url(#arrow)" d="M194,93 C220,93 224,140 248,150" />
+  <path class="line" marker-end="url(#arrow)" d="M194,151 C220,151 226,165 248,172" />
+  <path class="line" marker-end="url(#arrow)" d="M194,209 L248,209" />
+  <path class="line" marker-end="url(#arrow)" d="M194,267 C220,267 226,250 248,240" />
+  <path class="line" marker-end="url(#arrow)" d="M194,325 C220,325 224,275 248,262" />
+
+  <!-- connector -> schema -->
+  <path class="line" marker-end="url(#arrow)" d="M440,209 L464,209" />
+  <!-- schema -> engines -->
+  <path class="line" marker-end="url(#arrow)" d="M616,200 C628,200 630,165 640,160" />
+  <path class="line" marker-end="url(#arrow)" d="M616,218 C628,218 630,255 640,260" />
+  <!-- engines -> surface -->
+  <path class="line" marker-end="url(#arrow)" d="M822,160 L866,160" />
+  <path class="line" marker-end="url(#arrow)" d="M822,260 L866,260" />
+</svg>
