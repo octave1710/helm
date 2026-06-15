@@ -1,25 +1,37 @@
-import { MODE } from "@/lib/config";
-import { evaluateAlerts } from "@/lib/alerts/engine";
-import { fullRange, loadAllMetrics } from "@/lib/data/aggregate";
-import { Dashboard } from "@/components/dashboard/Dashboard";
+import { Nav } from "@/components/site/Nav";
+import { Footer } from "@/components/site/Footer";
+import { RequestAccessForm } from "@/components/site/RequestAccessForm";
+import { Hero } from "@/components/landing/Hero";
+import {
+  SourceStrip,
+  ProblemSection,
+  HowItWorks,
+  BriefPreview,
+  FeatureGrid,
+  DemoPreview,
+  CtaSection,
+} from "@/components/landing/LandingSections";
 
-// Demo data is anchored to the current day, so render per request to stay fresh.
-export const dynamic = "force-dynamic";
-
-export default async function Page() {
-  const range = fullRange();
-  const records = await loadAllMetrics(range);
-  const alerts = evaluateAlerts(records, range.end);
-
+export default function Home() {
   return (
-    <main>
-      <Dashboard
-        records={records}
-        fullStart={range.start}
-        fullEnd={range.end}
-        alerts={alerts}
-        mode={MODE}
-      />
-    </main>
+    <div className="min-h-screen">
+      <Nav />
+      <main>
+        <Hero />
+        <SourceStrip />
+        <ProblemSection />
+        <HowItWorks />
+        <BriefPreview />
+        <FeatureGrid />
+        <DemoPreview />
+        <CtaSection>
+          <div className="mx-auto mt-10 max-w-md">
+            <p className="mono-label mb-2">Or request access for your own data</p>
+            <RequestAccessForm />
+          </div>
+        </CtaSection>
+      </main>
+      <Footer />
+    </div>
   );
 }

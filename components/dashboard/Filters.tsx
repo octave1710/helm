@@ -20,7 +20,7 @@ export function Filters() {
             onClick={() => setRangePreset(preset.id)}
             className={clsx(
               "rounded px-2.5 py-1 text-xs font-medium transition-colors",
-              rangePreset === preset.id ? "bg-ink text-paper" : "text-muted hover:text-ink",
+              rangePreset === preset.id ? "bg-accent text-bg" : "text-muted hover:text-ink",
             )}
           >
             {preset.label}

@@ -49,5 +49,19 @@ export const config = {
 /** Fixed seed so the synthetic demo data is identical on every run. */
 export const DEMO_SEED = 20240517;
 
-/** Length of generated history, in days. About eighteen months. */
-export const HISTORY_DAYS = 540;
+/** Length of generated history, in days. Two years for a fuller spectrum. */
+export const HISTORY_DAYS = 730;
+
+/** Brief generation. Provider agnostic, routed through OpenRouter. */
+export const briefConfig = {
+  defaultModel: process.env.BRIEF_MODEL ?? "google/gemini-2.5-flash",
+  premiumModel: "anthropic/claude-sonnet-4-6",
+  temperature: 0.4,
+  maxOutputTokens: 2000,
+} as const;
+
+/** Gating for the live AI brief, to protect API credits. */
+export const gatingConfig = {
+  dailyGlobalCap: Number(process.env.BRIEF_DAILY_CAP ?? 60),
+  perKeyDailyCap: Number(process.env.BRIEF_PER_KEY_CAP ?? 8),
+} as const;

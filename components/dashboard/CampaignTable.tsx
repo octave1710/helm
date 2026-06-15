@@ -87,7 +87,7 @@ export function CampaignTable() {
           </thead>
           <tbody className="divide-y">
             {sorted.map((c) => (
-              <tr key={`${c.source}-${c.campaign}`} className="hover:bg-paper/60">
+              <tr key={`${c.source}-${c.campaign}`} className="hover:bg-surface-2/60">
                 <td className="px-4 py-2.5">
                   <div className="font-medium text-ink">{c.campaign}</div>
                   <div className="text-2xs text-muted">

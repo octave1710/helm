@@ -1,9 +1,13 @@
 "use client";
 
+import type { ReactNode } from "react";
+import { FileText } from "lucide-react";
 import { DashboardProvider } from "@/components/providers/DashboardProvider";
 import type { NormalizedRecord, Mode } from "@/lib/types";
 import type { Alert } from "@/lib/alerts/types";
-import { Header } from "./Header";
+import { Container } from "@/components/ui/Container";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 import { Filters } from "./Filters";
 import { KpiRow } from "./KpiRow";
 import { SpendRevenueChart } from "./SpendRevenueChart";
@@ -18,29 +22,49 @@ export function Dashboard({
   fullEnd,
   alerts,
   mode,
+  title = "Performance overview",
+  subtitle,
+  briefHref = "/brief",
+  badge,
 }: {
   records: NormalizedRecord[];
   fullStart: string;
   fullEnd: string;
   alerts: Alert[];
   mode: Mode;
+  title?: string;
+  subtitle?: string;
+  briefHref?: string;
+  badge?: ReactNode;
 }) {
   return (
     <DashboardProvider records={records} fullStart={fullStart} fullEnd={fullEnd}>
-      <div className="mx-auto max-w-shell px-4 py-6 md:px-6 lg:px-8">
-        <Header mode={mode} alertCount={alerts.length} rangeStart={fullStart} rangeEnd={fullEnd} />
-
-        <div className="mt-6 flex flex-wrap items-end justify-between gap-3">
+      <Container className="py-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold tracking-tight text-ink">Performance overview</h2>
-            <p className="mt-0.5 text-xs text-muted">
-              Five sources, one normalized view. Blended figures use paid media.
+            <div className="flex items-center gap-2">
+              <h1 className="font-display text-xl font-semibold text-ink">{title}</h1>
+              {badge ?? (
+                <Badge tone={mode === "demo" ? "accent" : "positive"}>
+                  {mode === "demo" ? "Demo data" : "Live"}
+                </Badge>
+              )}
+            </div>
+            <p className="mt-1 text-xs text-muted">
+              {subtitle ??
+                `Five sources, one normalized view. Blended figures use paid media. ${alerts.length} active alert${alerts.length === 1 ? "" : "s"}.`}
             </p>
           </div>
-          <Filters />
+          <div className="flex flex-wrap items-center gap-2">
+            <Filters />
+            <Button href={briefHref} variant="outline" className="px-3.5 py-1.5 text-xs">
+              <FileText className="h-3.5 w-3.5" />
+              Generate brief
+            </Button>
+          </div>
         </div>
 
-        <div className="mt-4">
+        <div className="mt-5">
           <KpiRow />
         </div>
 
@@ -61,16 +85,7 @@ export function Dashboard({
         <div className="mt-4">
           <CampaignTable />
         </div>
-
-        <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-2xs text-muted">
-          <span>Helm. Built by Octave Alliot-Herbin.</span>
-          <span>
-            {mode === "demo"
-              ? "Synthetic demo data. Swap credentials for live mode."
-              : "Running on live data."}
-          </span>
-        </footer>
-      </div>
+      </Container>
     </DashboardProvider>
   );
 }

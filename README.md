@@ -1,142 +1,92 @@
 # Helm
 
-Unified marketing performance command center. Helm pulls Google Ads, Meta Ads, GA4, Shopify and HubSpot into one normalized real-time dashboard with ROAS and CPA monitoring and automated alerts.
+The marketing brief that tells you what to change.
 
-It runs out of the box on realistic synthetic data. Swap in API credentials and it runs on real data. Nothing else changes.
+Helm unifies Google Ads, Meta, GA4, Shopify and HubSpot into one normalized view, scores the data for quality, then writes a decision brief. What to move, why, and the projected impact. It runs on realistic demo data out of the box, and anyone can upload their own platform exports and see it run on their numbers.
 
-**Live demo** placeholder, deploy to Vercel and drop the link here.
+**Live demo** add the Vercel URL here.
 
-Stack is Next.js 14 App Router, TypeScript, Tailwind CSS and Recharts.
+Stack is Next.js 14 App Router, TypeScript, Tailwind, Recharts and Framer Motion, with a provider agnostic LLM layer through OpenRouter.
 
-![Helm dashboard](docs/screenshots/dashboard-desktop.png)
+![Helm](docs/screenshots/landing-desktop.png)
 
 ## Why this exists
 
-Marketing teams read their numbers across five or more tabs. Spend lives in the ad platforms, revenue lives in the store, traffic lives in analytics, pipeline lives in the CRM. Nobody sees blended ROAS without a manual export.
+Marketing performance lives in five tools and the story lives nowhere. Teams export, paste and reconcile for hours, then still cannot tell the CFO which channel is profitable this week. Dashboards add more screens, not more clarity.
 
-Helm is the layer that unifies them. Every source maps into one schema, a metrics engine computes blended and per-channel performance, and a rules engine flags problems before someone notices them in a weekly report.
+Helm is the layer that reads everything and hands back a decision. The dashboard is there when you want the detail. The brief is the product.
 
-The demo proves the system works. The architecture makes it deployable on a real account.
+## Three ways to use it
+
+1. **Live demo.** Open `/demo` and `/brief` on two years of realistic synthetic data. No setup.
+2. **Your own data.** Open `/try`, drop your Google Ads, Meta, GA4 or Shopify exports, and the same dashboard and brief run on your numbers. Files are parsed in the browser and never uploaded.
+3. **The data.** Open `/explore` to see the normalized schema every source maps into.
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  subgraph S[Data sources]
-    GA[Google Ads]
-    MA[Meta Ads]
-    G4[GA4]
-    SH[Shopify]
-    HS[HubSpot]
+  subgraph IN[Inputs]
+    API[Platform APIs]
+    CSV[CSV exports]
+    DEMO[Seeded demo data]
   end
-  subgraph C[Connector interface]
-    direction TB
-    D[demo]
-    L[live]
-  end
-  S --> C
-  C -->|MODE flag| NR[NormalizedRecord]
+  API --> CONN[Connector interface]
+  DEMO --> CONN
+  CSV --> IMP[Import + parsers]
+  CONN --> NR[NormalizedRecord]
+  IMP --> NR
+  NR --> DQ[Data quality agent]
   NR --> ME[Metrics engine]
-  NR --> AE[Alerts engine]
-  ME --> UI[Dashboard]
-  AE --> UI
-  AE --> SLACK[Slack webhook]
+  ME --> SNAP[Brief snapshot]
+  DQ --> UI[Dashboard]
+  ME --> UI
+  SNAP --> BRIEF[Brief engine]
+  BRIEF --> RULES[Rules composer, free]
+  BRIEF --> LLM[OpenRouter, gated]
+  RULES --> OUT[Intelligence brief]
+  LLM --> OUT
 ```
 
-A rendered version lives in [docs/architecture.svg](docs/architecture.svg).
+Rendered diagram in [docs/architecture.svg](docs/architecture.svg).
 
-### Connector abstraction
+### Connector interface
 
-The most important boundary in the codebase is one interface.
-
-```ts
-interface Connector {
-  source: SourceId;
-  label: string;
-  fetchDailyMetrics(range: DateRange): Promise<NormalizedRecord[]>;
-}
-```
-
-Every source implements it twice. A demo implementation returns synthetic data. A live implementation calls the real API using credentials from environment variables. Each source folder exports one connector, chosen by a single `MODE` flag.
-
-```
-lib/connectors/google-ads/
-  index.ts   picks demo or live by MODE
-  demo.ts    synthetic data
-  live.ts    real API call
-```
-
-Nothing above this line knows or cares which mode is active. That separation is what makes the swap from demo to live trivial.
+Every data source implements one interface, twice. A demo implementation returns synthetic data. A live implementation calls the real API from environment variables. A single `MODE` flag picks which loads, and nothing above that line knows the difference. CSV exports enter through the same normalized record, so an uploaded file and a live API are identical downstream.
 
 ### Normalized schema
 
-Every connector maps its raw output into one model, so the metrics engine is source agnostic. One record is one day, for one source, channel and campaign.
+One daily record keyed by date, source, channel and campaign, carrying spend, impressions, clicks, conversions, revenue, plus analytics, commerce and CRM fields. The metrics engine is pure and source agnostic. Adding a source is a contained task.
 
-```ts
-interface NormalizedRecord {
-  date: string;            // YYYY-MM-DD
-  source: SourceId;
-  channel: Channel;
-  campaign: string;
-  spend: number;
-  impressions: number;
-  clicks: number;
-  conversions: number;
-  revenue: number;
-  sessions: number;
-  orders: number;
-  newCustomers: number;
-  returningCustomers: number;
-  leads: number;
-  mqls: number;
-  sqls: number;
-  pipelineValue: number;
-  wonRevenue: number;
-}
-```
+### Data quality agent
 
-Adding a new source is a contained task. Implement the interface, map to this record, add one line to the registry.
+Before any conclusion, a rules based scan grades the data A to F across completeness, consistency, accuracy, temporal integrity and cross source coherence. It is deterministic and free, no model involved. It catches clicks above impressions, date gaps, outliers, negative values, and tracking gaps where spend runs with zero conversions. This is what makes the brief defendable.
 
-### Synthetic data
+### The brief
 
-The demo data is generated from a fixed seed, so it is identical on every run. It is built with marketing logic, not uniform noise.
+The brief comes in two forms behind one shape.
 
-- 18 months of daily data
-- Weekly seasonality that differs by channel. Intent channels dip on weekends, social lifts on weekends.
-- Annual seasonality with a strong fourth quarter and a summer lull
-- Channel-appropriate CTR, CPC and CVR ranges. Search, social, shopping and display all behave differently.
-- Diminishing returns. As spend rises past a channel saturation point, conversion rate is scaled down, so marginal ROAS declines.
-- A correlated funnel. Spend buys clicks, clicks become sessions, sessions convert, conversions carry revenue.
-- Injected anomalies. A CPC spike, a ROAS drop and a conversion tracking gap, so the alerts engine has real incidents to catch.
+- **Rules composer.** Deterministic, instant, free. It powers the public sample brief and is the fallback when no model is configured.
+- **AI brief.** Routed through OpenRouter, so any model works by changing one string. The model sees only the computed snapshot, never raw rows, and is told to ground every claim in it. That keeps it cheap and stops it inventing numbers.
 
-Attribution is modeled the way a marketer reads it. Ad platforms report their own attributed conversion value. Shopify is the store revenue ground truth and holds steady through a tracking gap, which is how a broken tag actually looks. Spend continues, tracked conversions vanish, store revenue does not.
+Both produce a headline, a causal narrative, ranked reallocation moves with projected impact and confidence, audiences to review, watch outs, and a checklist for the week. Pick a period of 7, 14 or 30 days. Export to PDF from the browser.
 
-You can inspect the generated data without the UI.
+### Model choice
 
-```bash
-npx tsx scripts/realism-check.ts
-```
+The brief is a grounded, structured task, so a cheap model does it well. Honest ranking for this job:
 
-### Metrics engine
+| Model | Quality | Cost | Use |
+| --- | --- | --- | --- |
+| Gemini 2.5 Flash | A- | very low | default |
+| DeepSeek V3 | A- | very low | strong value alternate |
+| GPT-5 mini | A- | low | most reliable JSON |
+| Claude Sonnet 4.6 | A | mid | premium toggle |
 
-Pure functions over the normalized records. The engine computes spend, revenue, ROAS, CPA, CAC, CTR, CVR and AOV, blended and per channel and per campaign, with period over period and year over year deltas. Because it is pure, it runs on the server for the first paint and in the browser on every filter change with no refetch.
+Compare them on real output with `npx tsx scripts/benchmark-models.ts`.
 
-### Alerts engine
+## Gating and cost
 
-A rules engine evaluates thresholds against the latest data. ROAS below target, CPA above ceiling, a spend anomaly against the trailing average, a conversion tracking gap, and chronic channel underperformance. Every rule produces an alert with a severity, a metric, a message and a date. Thresholds live in one config file, [lib/config.ts](lib/config.ts).
-
-In demo mode alerts render in the in-app feed. In live mode they also POST to a Slack incoming webhook.
-
-## Demo versus live
-
-| | Demo | Live |
-| --- | --- | --- |
-| Data | Synthetic, seeded | Real APIs |
-| Credentials | None | Environment variables |
-| External dependencies | None | The source APIs you connect |
-| Alerts | In-app feed | In-app feed and Slack |
-
-The flag is `MODE`. Demo is the default.
+The dashboard, the data explorer, the upload flow and the rules brief cost nothing and are open. Only the AI brief calls a model, so it is gated by an access key, rate limited per key, and capped globally. Until an OpenRouter key and at least one access key are set, the AI button serves the free rules brief. Visitors can request access through a form, which doubles as a demand signal.
 
 ## Setup
 
@@ -145,38 +95,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. That is the full dashboard on demo data, no configuration needed.
-
-### Going live
-
-1. Copy `.env.example` to `.env.local`.
-2. Set `MODE=live`.
-3. Fill the credentials for the sources you want. Any source left blank returns empty and is skipped, so you can connect one at a time.
-4. Restart.
-
-The same dashboard now runs on your data. Every credential is documented in [.env.example](.env.example).
-
-Meta Ads, Shopify and HubSpot live connectors work with a single token each. GA4 and Google Ads need an auth library for their OAuth and service account flows. Those two live files are documented integration points with the exact request shape filled in, so the work left is wiring the client.
-
-## Project structure
-
-```
-app/                  layout, dashboard page, alerts API route
-components/
-  dashboard/          KPI row, charts, table, alert feed, filters
-  ui/                 card, badge, delta primitives
-  providers/          client state for range and channel filter
-lib/
-  types.ts            normalized schema
-  config.ts           MODE, targets, alert thresholds
-  connectors/         one folder per source, demo and live
-  synth/              seeded generator, seasonality, anomalies
-  metrics/            pure engine, deltas, KPI composition
-  alerts/             rules, engine, Slack
-  data/               aggregation across connectors
-scripts/              realism check
-docs/                 architecture diagram, screenshots
-```
+Open http://localhost:3000. The full product runs on demo data with no configuration.
 
 ## Scripts
 
@@ -185,21 +104,48 @@ npm run dev         # local development
 npm run build       # production build
 npm run start       # serve the production build
 npm run typecheck   # tsc, no emit
-npm run lint        # next lint
 ```
 
-## Deploy
+## Going live
 
-Push to GitHub, import the repo in Vercel, deploy. No environment variables are required for the demo. For live mode, add the variables from `.env.example` in the Vercel project settings.
+Copy `.env.example` to `.env.local`. To enable the AI brief, set `OPENROUTER_API_KEY` and `ACCESS_KEYS`. To run on real data, set `MODE=live` and the connector credentials. Every variable is documented in [.env.example](.env.example), and the full path is in [docs/DEPLOY.md](docs/DEPLOY.md).
+
+## Project structure
+
+```
+app/            landing, demo, brief, explore, try, api routes
+components/
+  landing/      hero and sections
+  dashboard/    KPIs, charts, table, alerts
+  brief/        brief view and studio
+  try/          upload flow
+  explore/      data explorer
+  quality/      health panel
+  site/ ui/     nav, footer, primitives, motion
+lib/
+  types.ts      normalized schema
+  config.ts     MODE, targets, thresholds, models, gating
+  connectors/   one folder per source, demo and live
+  import/       CSV parsers, detection, sample exports
+  quality/      data quality engine
+  synth/        seeded generator with marketing logic
+  metrics/      pure engine, deltas, KPI composition
+  brief/        snapshot, rules composer, LLM, picker
+  alerts/       rules, engine, Slack
+  gating.ts     access keys and rate limits
+scripts/        realism check, model benchmark
+docs/           architecture, screenshots, deploy, portfolio section
+```
 
 ## Screenshots
 
-Desktop and mobile captures live in [docs/screenshots](docs/screenshots).
+More in [docs/screenshots](docs/screenshots).
 
-![Helm on mobile](docs/screenshots/dashboard-mobile.png)
+![Dashboard](docs/screenshots/demo-dark.png)
+![Brief](docs/screenshots/brief-dark.png)
 
 ## Notes
 
-The visual system uses CSS design tokens in [app/globals.css](app/globals.css). Change the token values to match a brand and the whole dashboard follows.
+The visual system uses CSS design tokens in [app/globals.css](app/globals.css). Change the token values to retheme the whole product.
 
 Built by Octave Alliot-Herbin.

@@ -28,7 +28,7 @@ export function KpiRow() {
         format={formatCompactCurrency}
         goodWhen="neutral"
         reference="Google and Meta"
-        sparkStroke="var(--ink)"
+        sparkStroke="var(--spend)"
       />
       <KpiCard
         label="Attributed revenue"
@@ -36,7 +36,7 @@ export function KpiRow() {
         format={formatCompactCurrency}
         goodWhen="up"
         reference="Platform attributed"
-        sparkStroke="var(--positive)"
+        sparkStroke="var(--revenue)"
       />
       <KpiCard
         label="CPA"

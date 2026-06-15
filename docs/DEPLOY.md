@@ -1,6 +1,6 @@
 # Deploy and go live
 
-The repo is committed locally on the `main` branch. These are the steps that need your accounts, so they are left for you to run.
+The repo is committed locally on the `main` branch. These steps need your accounts, so they are left for you to run.
 
 ## 1. Push to GitHub
 
@@ -19,26 +19,43 @@ git push -u origin main
 
 1. Go to vercel.com and import the GitHub repo.
 2. Framework preset is detected as Next.js. Keep the defaults.
-3. Deploy. No environment variables are needed for the demo.
-4. Copy the deployment URL into the README and into the portfolio section.
-
-The demo runs in demo mode with no configuration, so the first deploy is a working dashboard.
+3. Deploy. No environment variables are needed. The landing, demo, data explorer, upload flow and the rules based brief all work out of the box.
+4. Copy the deployment URL into the README and the portfolio section.
 
 ## 3. Set metadataBase
 
-In [app/layout.tsx](../app/layout.tsx), update `metadataBase` to the real Vercel URL so Open Graph images resolve.
+The production URL is shown in Vercel under the project, in the Domains tab. It looks like `https://your-project.vercel.app`, or your custom domain once added.
 
-## 4. Go live, optional
+In [app/layout.tsx](../app/layout.tsx), find the `metadata` export and replace the `metadataBase` value `https://helm-demo.vercel.app` with that URL. This makes the Open Graph image resolve when the link is shared.
 
-In the Vercel project settings, add the environment variables from [.env.example](../.env.example).
+## 4. Enable the AI brief (optional)
 
-- Set `MODE=live`.
-- Add credentials for the sources you want. Each source left blank is skipped.
-- Add `SLACK_WEBHOOK_URL` to receive alerts in Slack.
-- Redeploy.
+The dashboard and the rules based brief cost nothing. The AI brief calls a model, so it is gated.
 
-Meta Ads, Shopify and HubSpot work with a single token each. GA4 and Google Ads need an auth library added to their live connectors, documented inline in those files.
+1. Create an OpenRouter key at openrouter.ai. One key covers Gemini, DeepSeek, GPT and Claude.
+2. In Vercel project settings, add environment variables:
+   - `OPENROUTER_API_KEY` your key
+   - `ACCESS_KEYS` a comma separated list of keys you invent and hand to testers, for example `octave-demo,partner-acme`
+   - `BRIEF_MODEL` optional, defaults to `google/gemini-2.5-flash`
+   - `BRIEF_DAILY_CAP` and `BRIEF_PER_KEY_CAP` optional credit guardrails
+3. Redeploy.
 
-## 5. Custom domain, optional
+Until both `OPENROUTER_API_KEY` and `ACCESS_KEYS` are set, the AI button serves the free rules based brief, so the demo never burns credits.
 
-Add a domain in the Vercel project settings if you want a branded URL for the demo.
+To compare models on real output before you pick a default:
+
+```bash
+OPENROUTER_API_KEY=sk-... npx tsx scripts/benchmark-models.ts
+```
+
+## 5. Receive access requests (optional)
+
+The request access form works without setup, it logs to the server. To get the emails:
+
+1. Create a Resend key at resend.com.
+2. Add `RESEND_API_KEY` and `WAITLIST_NOTIFY_EMAIL` in Vercel.
+3. Redeploy. Each request now lands in your inbox, your demand signal.
+
+## 6. Go live on real data (optional)
+
+Set `MODE=live` and fill the connector credentials in [.env.example](../.env.example). Meta, Shopify and HubSpot work with a single token each. GA4 and Google Ads need an auth library added to their live connectors, documented inline in those files.

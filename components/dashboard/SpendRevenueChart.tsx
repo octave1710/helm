@@ -29,11 +29,11 @@ function ChartTooltip({ active, payload }: TooltipProps) {
     <div className="rounded-md border bg-surface px-3 py-2 text-xs shadow-card">
       <div className="font-medium text-ink">{formatShortDate(p.date)}</div>
       <div className="tabular mt-1 flex items-center gap-2 text-muted">
-        <span className="inline-block h-2 w-2 rounded-full" style={{ background: "var(--accent)" }} />
+        <span className="inline-block h-2 w-2 rounded-full" style={{ background: "var(--spend)" }} />
         Spend {formatCurrency(p.spend)}
       </div>
       <div className="tabular flex items-center gap-2 text-muted">
-        <span className="inline-block h-2 w-2 rounded-full" style={{ background: "var(--positive)" }} />
+        <span className="inline-block h-2 w-2 rounded-full" style={{ background: "var(--revenue)" }} />
         Revenue {formatCurrency(p.revenue)}
       </div>
       <div className="tabular mt-1 text-ink">ROAS {formatMultiple(roas)}</div>
@@ -53,11 +53,11 @@ export function SpendRevenueChart() {
         action={
           <div className="flex items-center gap-3 text-2xs text-muted">
             <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full" style={{ background: "var(--accent)" }} />
+              <span className="h-2 w-2 rounded-full" style={{ background: "var(--spend)" }} />
               Spend
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="h-2 w-2 rounded-full" style={{ background: "var(--positive)" }} />
+              <span className="h-2 w-2 rounded-full" style={{ background: "var(--revenue)" }} />
               Revenue
             </span>
           </div>
@@ -68,12 +68,12 @@ export function SpendRevenueChart() {
           <AreaChart data={series} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="fillRevenue" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--positive)" stopOpacity={0.18} />
-                <stop offset="100%" stopColor="var(--positive)" stopOpacity={0} />
+                <stop offset="0%" stopColor="var(--revenue)" stopOpacity={0.22} />
+                <stop offset="100%" stopColor="var(--revenue)" stopOpacity={0} />
               </linearGradient>
               <linearGradient id="fillSpend" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--accent)" stopOpacity={0.16} />
-                <stop offset="100%" stopColor="var(--accent)" stopOpacity={0} />
+                <stop offset="0%" stopColor="var(--spend)" stopOpacity={0.14} />
+                <stop offset="100%" stopColor="var(--spend)" stopOpacity={0} />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="2 4" stroke="var(--line)" vertical={false} />
@@ -96,14 +96,14 @@ export function SpendRevenueChart() {
             <Area
               type="monotone"
               dataKey="revenue"
-              stroke="var(--positive)"
+              stroke="var(--revenue)"
               fill="url(#fillRevenue)"
-              strokeWidth={1.6}
+              strokeWidth={1.8}
             />
             <Area
               type="monotone"
               dataKey="spend"
-              stroke="var(--accent)"
+              stroke="var(--spend)"
               fill="url(#fillSpend)"
               strokeWidth={1.6}
             />

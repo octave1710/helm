@@ -19,7 +19,7 @@ function Bar({
   return (
     <div className="flex items-center gap-2">
       <span className="w-16 text-2xs text-muted">{label}</span>
-      <div className="h-2 flex-1 overflow-hidden rounded-full bg-paper">
+      <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2">
         <div
           className="h-full rounded-full"
           style={{ width: `${Math.max(2, pct * 100)}%`, background: color }}
@@ -43,8 +43,8 @@ export function ChannelBreakdown() {
               <span className="tabular text-2xs text-muted">{formatMultiple(c.roas)} ROAS</span>
             </div>
             <div className="mt-2 space-y-1.5">
-              <Bar label="Spend" pct={c.spendShare} value={formatCompactCurrency(c.spend)} color="var(--accent)" />
-              <Bar label="Revenue" pct={c.revenueShare} value={formatCompactCurrency(c.revenue)} color="var(--positive)" />
+              <Bar label="Spend" pct={c.spendShare} value={formatCompactCurrency(c.spend)} color="var(--spend)" />
+              <Bar label="Revenue" pct={c.revenueShare} value={formatCompactCurrency(c.revenue)} color="var(--revenue)" />
             </div>
           </div>
         ))}
